@@ -1,6 +1,6 @@
 import {repository as repo,roles,shiftAt,categories} from './data.js';
 import {esc,hero,button,row,tabs,empty,date,field,pick,historyRows} from './ui.js';
-import {plan} from './engineer.js';
+import {plan,engineerHeader,engineerPassport} from './engineer.js';
 import {shiftView} from './shift.js';
 import {adminView} from './admin.js';
 import {plate} from './art.js';
@@ -49,8 +49,10 @@ async function render(){
  try{const state=await repo.read();if(seq!==renderSeq)return;db=state;s=shiftAt();
  let [page,arg,tab]=route().split(':');const allowed=role==='shift'?['shift','task','asset']:role==='engineer'?['plan','catalog','group','asset','task','journal']:['admin','catalog','group','asset','task','journal'];
  if(!allowed.includes(page)||(role==='shift'&&!db.shifts[s.key]))page=home();
- const body=page==='plan'?plan(db,s,arg||'today'):page==='admin'?adminView(db):page==='shift'?shiftView(db,s):page==='catalog'?catalog():page==='group'?catalog(arg):page==='asset'?passport(arg,tab||'reg'):page==='task'?task(arg):hero('Журнал работ','История выполненных ППР')+'<section>'+historyRows(db.log)+'</section>';
- app.innerHTML='<header><b><img src="icon.svg" alt="">Мельница<br>ППР</b>'+button('roles',roles[role]+' ⌄','')+'</header>'+body+nav(page);
+ const body=page==='plan'?plan(db,s,arg||'today'):page==='admin'?adminView(db):page==='shift'?shiftView(db,s):page==='catalog'?catalog():page==='group'?catalog(arg):page==='asset'?(role==='engineer'?engineerPassport(db,s,arg,tab||'history'):passport(arg,tab||'reg')):page==='task'?task(arg):hero('Журнал работ','История выполненных ППР')+'<section>'+historyRows(db.log)+'</section>';
+ app.className=role==='engineer'?'engineer eng-'+page:'';
+ const mast=role==='engineer'?(page==='asset'?'':engineerHeader()):'<header><b><img src="icon.svg" alt="">Мельница<br>ППР</b>'+button('roles',roles[role]+' ⌄','')+'</header>';
+ app.innerHTML=mast+body+nav(page);
  }catch(e){app.textContent='Не удалось открыть базу: '+e.message;}
 }
 function form(title,op,fields,label='Сохранить'){modal(title,'<form data-op="'+op+'">'+fields+'<button class="action wide">'+label+'</button></form>');}
