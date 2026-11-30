@@ -5,7 +5,7 @@ import android.app.Activity;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.webkit.*;
-import android.view.View;
+import android.widget.FrameLayout;
 import java.io.*;
 import java.util.Collections;
 
@@ -18,15 +18,19 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(0xff202426);
         getWindow().setStatusBarColor(0xff202426);
-        setContentView(web);
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(0xff202426);
+        frame.addView(web);
+        setContentView(frame);
         if (android.os.Build.VERSION.SDK_INT >= 35) {
             getWindow().setDecorFitsSystemWindows(false);
-            web.setOnApplyWindowInsetsListener((v,insets) -> {
+            frame.setOnApplyWindowInsetsListener((v,insets) -> {
                 android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
                 v.setPadding(bars.left,bars.top,bars.right,bars.bottom);
-                return insets;
+                return android.view.WindowInsets.CONSUMED;
             });
         }
+        frame.requestApplyInsets();
         WebSettings settings=web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -40,7 +44,7 @@ public class MainActivity extends Activity {
                 String path=req.getUrl().getPath();
                 if (HOST.equals(req.getUrl().getHost()) && path!=null && !path.contains("..")) {
                     if (path.equals("/")) path="/index.html";
-                    String mime=path.endsWith(".js")?"text/javascript":path.endsWith(".css")?"text/css":path.endsWith(".svg")?"image/svg+xml":path.endsWith(".png")?"image/png":path.endsWith(".webmanifest")?"application/manifest+json":"text/html";
+                    String mime=path.endsWith(".woff2")?"font/woff2":path.endsWith(".js")?"text/javascript":path.endsWith(".css")?"text/css":path.endsWith(".svg")?"image/svg+xml":path.endsWith(".png")?"image/png":path.endsWith(".webmanifest")?"application/manifest+json":"text/html";
                     try { return new WebResourceResponse(mime,"UTF-8",getAssets().open(path.substring(1))); }
                     catch(IOException ignored) { }
                 }
